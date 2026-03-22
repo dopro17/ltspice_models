@@ -1,0 +1,48 @@
+* ============================================
+* THIS IS A REAL SPEAKER IMPEDANCE |Z| MODEL IN FUNCTION OF THIELE/SMALL PARAMETERS
+* THIS MODEL WAS PORTED FOR THIS ARTICLE https://circuitdigest.com/electronic-circuits/simulate-speaker-with-equivalent-rlc-circuit
+* ORIGINAL AUTHOR: Sourav Gupta 2018.
+* SPICE PORT: Douglas Prodocimo
+* SPEAKER T/S MODEL (2-pin equivalent)
+* USE WITH XVAR SYMBOL
+* Thiele/Small prams.
+* Units:
+*	Fs (Hz)
+*	Re (ohm)
+*	Le (H)
+*	Mms (kg)
+*	Qms (dimensionless)
+*	Bl (Tm)
+*	Sd (m^2)
+* ============================================
+.subckt SPK_TS 1 2
+.param Fs = 82
+.param Re = 6.6
+.param Le = 0.83m
+.param Mms = .017
+.param Qms = 7.51
+.param Bl = 11.2
+.param Sd = 0.00235
+.param pi = 3.1415
+.param rho = 1.204
+.param Cms = 1000 / ((2*pi*Fs)**2 * Mms)
+.param Cmems = Mms/(Bl**2)
+.param Lsc =  Cms * (Bl**2)/1000
+.param Rms = 2*pi*Fs*Mms/Qms
+.param Rsr = (Bl**2)/Rms
+.param Ad = sqrt(Sd/pi)
+.param Cal = 8*rho*(Ad**3)/(3*(Bl**2))
+
+* ----------- ELECTRICAL MODEL -----------
+
+* Voice coil
+Re1 1 n1 {Re}
+Le1 n1 n2 {Le}
+
+* Motional branch (parallel)
+Rm1 n2 n3 {Rsr}
+Lm1 n2 n3 {Lsc}
+Cm1 n2 n3 {Cal}
+Cm2 n2 n3 {Cmems}
+Rlink n3 2 1u
+.ends SPK_TS
